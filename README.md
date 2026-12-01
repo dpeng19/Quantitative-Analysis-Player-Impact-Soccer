@@ -1,5 +1,5 @@
 # Quantitative-Analysis-of-Player-Impact-in-Soccer
-# Soccer Analytics Projects
+
 
 This repository contains a collection of soccer analytics projects inspired by concepts explored in David Sumpter's *Soccermatics* online course. The projects explore ways to quantify attacking contributions and evaluate how players and teams create scoring opportunities using soccer event data and statistical modeling.
 
