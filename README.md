@@ -1,12 +1,10 @@
 # Quantitative-Analysis-of-Player-Impact-in-Soccer
 
-
 This repository contains a collection of soccer analytics projects inspired by concepts explored in David Sumpter's *Soccermatics* online course. The projects explore ways to quantify attacking contributions and evaluate how players and teams create scoring opportunities using soccer event data and statistical modeling.
 
-The primary focus is on **Expected Threat (xT)**, including an implementation of the traditional position-based model and an extension toward an action-based framework that incorporates possession sequences and additional shot information.
+The primary focus is on **Expected Threat (xT)**, including an implementation of the traditional position-based model and an extension toward an action-based framework that incorporates possession sequences and additional shot information. The repository also explores **pass-completion probability**, using event-level and spatial features to model the likelihood of a successful pass.
 
 ## Repository Structure
-
 ```text
 .
 ├── helpers/
@@ -16,8 +14,14 @@ The primary focus is on **Expected Threat (xT)**, including an implementation of
 │
 ├── scripts/
 │   ├── 2425_epl_xT.py
+│   ├── pass_completion_probability.py
 │   └── possession_chains_new.py
 │
+├── models/
+│   ├── best_pass_model.pkl
+│   └── pass_model_no_spatial.pkl
+│
+├── ENG-Premier League_topxT_2024.csv
 └── README.md
 ```
 
@@ -41,9 +45,32 @@ The model estimates xT iteratively by combining:
 For each successful pass, the change in expected threat between its starting and ending positions is calculated. Positive xT contributions are then aggregated by player to generate a leaderboard of attacking contributions.
 
 **Output:**
+
 - `ENG-Premier League_topxT_2024.csv` – Player leaderboard ranked by cumulative xT added for the 2024/25 Premier League season.
 
-### 2. Action-Based Expected Threat: Possession Chain Framework
+### 2. Pass-Completion Probability Modeling
+
+**Script:** `scripts/pass_completion_probability.py`
+
+Models the probability of a successful pass using an XGBoost classifier, progressing from traditional event-level features to spatial information derived from StatsBomb 360 freeze-frame data. The current implementation uses **UEFA EURO 2024** data, but the framework can be adapted to other competitions with compatible event and freeze-frame data.
+
+The project explores how the positions of nearby players can provide additional context for evaluating pass difficulty and the risk of an unsuccessful pass.
+
+Two models are developed:
+
+- **Traditional model:** Uses event-level features such as pass location, length, height, body part, and other pass characteristics.
+- **Spatial model:** Extends the traditional feature set with spatial information, including distances to the five closest players near the pass destination and the three closest defenders to the passer.
+
+The spatial features are inspired by William Spearman's pitch-control framework and capture both pressure around the intended receiver and defensive pressure on the passer.
+
+Model performance is evaluated using classification metrics, including ROC-AUC and log loss, to assess the ability to distinguish between completed and unsuccessful passes and estimate pass-completion probabilities.
+
+**Models:**
+
+- `models/pass_model_no_spatial.pkl` – XGBoost model trained using traditional event-level features.
+- `models/best_pass_model.pkl` – XGBoost model incorporating additional spatial features.
+
+### 3. Action-Based Expected Threat: Possession Chain Framework
 
 **Script:** `scripts/possession_chains_new.py`
 
@@ -65,7 +92,7 @@ The project established a data-processing framework for further developing an ac
 
 The `helpers/` directory contains reusable functions shared across the main scripts.
 
-| Module | Description |
+| **Module** | **Description** |
 |---|---|
 | `possession_chains.py` | Identifies possession chains from sequential event data, assigning each action to a possession and tracking the team in possession. |
 | `scrape_event_data.py` | Retrieves and formats match event data, supporting event-level and SPADL representations. Also caches retrieved data locally for reuse. |
@@ -76,7 +103,7 @@ The `helpers/` directory contains reusable functions shared across the main scri
 - **Python**
 - **Pandas & NumPy** – Data manipulation and numerical operations
 - **Matplotlib & mplsoccer** – Data visualization and soccer pitch plotting
-- **Statsmodels & Scikit-learn** – Statistical modeling
+- **XGBoost, Statsmodels & Scikit-learn** – Machine learning and statistical modeling
 - **SoccerAction** – Converting event data into SPADL representations
 - **Levenshtein & textdistance** – Fuzzy matching and string comparison
 
